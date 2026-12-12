@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "appstore-reviews-delta-monitor",
+  "title": "App Store Reviews Scraper & Delta Monitor (iOS Alerts)",
+  "description": "Scrape Apple App Store iOS reviews via official public iTunes JSON feeds across any country. Filter by star rating, auto-tag crash/billing pain points, and track only net-new reviews with zero duplicate billing.",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "readme": "../README.md",
+  "defaultMemoryMbytes": 512
+}

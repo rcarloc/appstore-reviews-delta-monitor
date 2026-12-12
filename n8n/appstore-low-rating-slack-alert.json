@@ -1,0 +1,94 @@
+{
+  "name": "App Store 1-2 Star Reviews to Slack Alert (Delta Mode)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/accommodating_fuel~appstore-reviews-delta-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"apps\": [\n    \"https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281\"\n  ],\n  \"countries\": [\"us\"],\n  \"minRating\": 1,\n  \"maxRating\": 2,\n  \"deltaMode\": true,\n  \"stateStoreName\": \"appstore-reviews-delta-state\",\n  \"maxPagesPerCountry\": 2,\n  \"maxReviewsPerApp\": 50\n}",
+        "options": {}
+      },
+      "id": "apify-run-sync",
+      "name": "Fetch Net-New Low Rating Reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.reviewKey }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "filter-non-empty",
+      "name": "Only If New Reviews Exist",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "app-store-alerts",
+          "mode": "name"
+        },
+        "text": "=*[{{ $json.rating }}★] {{ $json.appName }} ({{ $json.country.toUpperCase() }} v{{ $json.appVersion || '?' }})*\n*{{ $json.title }}*\nTags: `{{ ($json.painTags || []).join(', ') || 'none' }}`\n{{ $json.content }}\n<{{ $json.reviewUrl }}|View in App Store>"
+      },
+      "id": "slack-notify",
+      "name": "Post Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [940, 280]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{"node": "Fetch Net-New Low Rating Reviews", "type": "main", "index": 0}]]
+    },
+    "Fetch Net-New Low Rating Reviews": {
+      "main": [[{"node": "Only If New Reviews Exist", "type": "main", "index": 0}]]
+    },
+    "Only If New Reviews Exist": {
+      "main": [[{"node": "Post Alert to Slack", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

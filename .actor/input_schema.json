@@ -1,0 +1,102 @@
+{
+  "title": "App Store Reviews Scraper & Delta Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apps": {
+      "title": "App Store URLs, App IDs, or Search Names",
+      "type": "array",
+      "description": "Apple App Store URLs (apps.apple.com/.../id...), numeric iTunes App IDs (e.g. 1232780281), or app names to resolve via iTunes Search.",
+      "editor": "stringList",
+      "prefill": [
+        "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281"
+      ]
+    },
+    "countries": {
+      "title": "Storefront Countries (ISO-2)",
+      "type": "array",
+      "description": "Two-letter App Store country codes (e.g. us, gb, de, ca, au, fr).",
+      "editor": "stringList",
+      "default": ["us"],
+      "prefill": ["us"]
+    },
+    "minRating": {
+      "title": "Minimum Star Rating",
+      "type": "integer",
+      "description": "Keep reviews with rating >= minRating (1-5).",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "maxRating": {
+      "title": "Maximum Star Rating",
+      "type": "integer",
+      "description": "Keep reviews with rating <= maxRating (set to 2 for churn/bug monitoring).",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "keywords": {
+      "title": "Include Keywords",
+      "type": "array",
+      "description": "Keep reviews matching at least one case-insensitive keyword in title or content.",
+      "editor": "stringList",
+      "default": []
+    },
+    "excludeKeywords": {
+      "title": "Exclude Keywords",
+      "type": "array",
+      "description": "Drop reviews containing any of these case-insensitive keywords.",
+      "editor": "stringList",
+      "default": []
+    },
+    "appVersions": {
+      "title": "Filter by App Versions",
+      "type": "array",
+      "description": "Keep reviews matching any of these app version strings.",
+      "editor": "stringList",
+      "default": []
+    },
+    "postedWithinDays": {
+      "title": "Posted Within Days (0 = all)",
+      "type": "integer",
+      "description": "Keep only reviews updated within the last N days.",
+      "default": 0,
+      "minimum": 0
+    },
+    "deltaMode": {
+      "title": "Net-New Delta Mode (Zero Duplicate Billing)",
+      "type": "boolean",
+      "description": "Persist seen reviewKeys in Named Key-Value Store and output/bill only net-new reviews since the previous run.",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist seen reviewKeys in Delta Mode.",
+      "editor": "textfield",
+      "default": "appstore-reviews-delta-state"
+    },
+    "maxPagesPerCountry": {
+      "title": "Max RSS Pages Per Country (1-10, ~50 reviews/page)",
+      "type": "integer",
+      "description": "Number of Apple RSS customerreview pages to fetch per country (Apple max 10 pages = 500 most recent reviews).",
+      "default": 2,
+      "prefill": 1,
+      "minimum": 1,
+      "maximum": 10
+    },
+    "maxReviewsPerApp": {
+      "title": "Max Reviews Per App & Country",
+      "type": "integer",
+      "description": "Maximum number of filtered reviews to output per app/country pair.",
+      "default": 50,
+      "prefill": 10,
+      "minimum": 1,
+      "maximum": 5000
+    }
+  },
+  "required": [
+    "apps"
+  ]
+}

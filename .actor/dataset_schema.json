@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Reviews Overview",
+      "transformation": {
+        "fields": [
+          "appName",
+          "country",
+          "rating",
+          "appVersion",
+          "title",
+          "content",
+          "painTags",
+          "author",
+          "updatedAt",
+          "deltaStatus"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "appName": { "label": "App", "format": "text" },
+          "country": { "label": "Country", "format": "text" },
+          "rating": { "label": "Rating", "format": "number" },
+          "appVersion": { "label": "Version", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "content": { "label": "Review", "format": "text" },
+          "painTags": { "label": "Pain Tags", "format": "array" },
+          "author": { "label": "Author", "format": "text" },
+          "updatedAt": { "label": "Updated", "format": "date" },
+          "deltaStatus": { "label": "Delta", "format": "text" }
+        }
+      }
+    }
+  }
+}

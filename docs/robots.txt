@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rcarloc.github.io/appstore-reviews-delta-monitor/sitemap.xml

@@ -2,7 +2,8 @@
 
 Scrape Apple App Store reviews from the official public iTunes JSON endpoints and run them on a schedule without paying twice for the same review. **Delta Mode** remembers every review it has already delivered, so recurring runs output — and bill — only net-new reviews.
 
-- **Apify Actor:** `accommodating_fuel/appstore-reviews-delta-monitor`
+- **Live Browser Demo (No Login):** [rcarloc.github.io/appstore-reviews-delta-monitor](https://rcarloc.github.io/appstore-reviews-delta-monitor/)
+- **Apify Actor:** [apify.com/accommodating_fuel/appstore-reviews-delta-monitor](https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor)
 - **Companion repo:** [github.com/rcarloc/appstore-reviews-delta-monitor](https://github.com/rcarloc/appstore-reviews-delta-monitor)
 
 ---
@@ -173,8 +174,47 @@ Nothing is delivered and nothing is charged — $0. The run continues with the r
 
 ---
 
+## Quick API & MCP Integration
+
+### cURL (Synchronous Run -> JSON Array)
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/accommodating_fuel~appstore-reviews-delta-monitor/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"apps":["https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281"],"minRating":1,"maxRating":2,"deltaMode":true,"maxPagesPerCountry":2}'
+```
+
+### Python (`apify-client`)
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("<APIFY_TOKEN>")
+run = client.actor("accommodating_fuel/appstore-reviews-delta-monitor").call(
+    run_input={"apps": ["1232780281"], "countries": ["us"], "maxRating": 2, "deltaMode": True}
+)
+reviews = client.dataset(run["defaultDatasetId"]).list_items().items
+```
+
+### Apify MCP Server (AI Agents)
+
+Point any MCP client (Claude, Cursor, Windsurf) at `npx @apify/actors-mcp-server --actors accommodating_fuel/appstore-reviews-delta-monitor` with `APIFY_TOKEN` to query live App Store bug and billing complaints.
+
+---
+
+## Related Delta-Mode Actors
+
+| Actor / Tool | Purpose | Link |
+|---|---|---|
+| **ATS Career Page Jobs Delta Scraper** | Greenhouse, Ashby, Lever, SmartRecruiters, Workable & Recruitee jobs with net-new delta tracking | [apify.com/accommodating_fuel/ats-jobs-delta-scraper](https://apify.com/accommodating_fuel/ats-jobs-delta-scraper) |
+| **HistDiff Wayback Diff Tracker** | Compare archived pricing, terms & docs versions across two dates | [apify.com/accommodating_fuel/histdiff](https://apify.com/accommodating_fuel/histdiff) |
+| **Free Browser Explorer (No Login)** | Test App Store reviews & pain tags live before automating | [rcarloc.github.io/appstore-reviews-delta-monitor](https://rcarloc.github.io/appstore-reviews-delta-monitor/) |
+
+---
+
 ## Links
 
+- **Live Browser Demo:** [rcarloc.github.io/appstore-reviews-delta-monitor](https://rcarloc.github.io/appstore-reviews-delta-monitor/)
 - **Actor:** [apify.com/accommodating_fuel/appstore-reviews-delta-monitor](https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor)
 - **Source & issues:** [github.com/rcarloc/appstore-reviews-delta-monitor](https://github.com/rcarloc/appstore-reviews-delta-monitor)
 - **n8n Slack alert workflow:** [appstore-low-rating-slack-alert.json](https://github.com/rcarloc/appstore-reviews-delta-monitor/blob/main/n8n/appstore-low-rating-slack-alert.json)

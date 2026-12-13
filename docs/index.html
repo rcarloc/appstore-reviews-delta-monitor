@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Apple App Store Reviews Explorer & Pain-Point Analyzer (CSV / JSON)</title>
+  <meta name="description" content="Explore live Apple App Store iOS reviews across any country for free, zero login. Auto-tag crashes, billing complaints, sync loss, and export clean CSV or JSON." />
+  <link rel="canonical" href="https://rcarloc.github.io/appstore-reviews-delta-monitor/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "App Store Reviews Explorer & Pain-Point Analyzer",
+        "url": "https://rcarloc.github.io/appstore-reviews-delta-monitor/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free zero-login browser tool to search Apple App Store iOS reviews, tag bug and billing pain points, and export CSV or JSON."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does this free App Store Reviews Explorer work without logging in?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Your browser queries Apple's public iTunes lookup, search, and customerreviews JSON feeds directly over CORS. No Apify key or Apple account is required." }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I monitor 1-2 star iOS reviews on a daily schedule with Slack alerts?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Use our Apify Actor accommodating_fuel/appstore-reviews-delta-monitor with deltaMode enabled and import the free n8n Slack workflow from our GitHub repository." }
+          },
+          {
+            "@type": "Question",
+            "name": "How many reviews can be pulled per country?",
+            "acceptedAnswer": { "@type": "Answer", "text": "This instant web explorer loads the newest 100 reviews (2 RSS pages). Our Apify Actor scales up to 10 pages (~500 reviews) per storefront across unlimited countries and apps." }
+          },
+          {
+            "@type": "Question",
+            "name": "What pain tags are detected automatically?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Reviews are deterministically tagged for crash_bug, pricing_billing, login_auth, slow_performance, sync_data_loss, and support_ux." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f1f5f9; --muted: #94a3b8; --accent: #14b8a6; --indigo: #6366f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
+    header h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header p { margin: 0 0 18px; color: var(--muted); }
+    .cta-bar { background: linear-gradient(135deg, #1e1b4b, #0f172a); border: 1px solid #312e81; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .cta-bar strong { display: block; color: #e0e7ff; }
+    .cta-bar span { font-size: 0.9rem; color: #c7d2fe; }
+    .btn { background: var(--accent); color: #042f2e; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.92rem; }
+    .btn.sec { background: #1e293b; color: var(--text); border: 1px solid #334155; font-weight: 600; }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    input { background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+    #app-input { flex: 1 1 320px; }
+    #country-input { width: 80px; text-transform: lowercase; }
+    #filter-q { flex: 1 1 220px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; }
+    .chip.active { background: var(--indigo); border-color: #818cf8; color: #fff; }
+    .banner { display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
+    .banner h2 { margin: 0; font-size: 1.05rem; }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .status { font-size: 0.88rem; color: #5eead4; margin-bottom: 10px; }
+    .grid { display: grid; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .stars { font-weight: 700; font-size: 0.9rem; }
+    .stars.r1, .stars.r2 { color: #fb7185; }
+    .stars.r3 { color: #fbbf24; }
+    .stars.r4, .stars.r5 { color: #34d399; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card .body { margin: 0 0 10px; color: #cbd5e1; font-size: 0.93rem; white-space: pre-wrap; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+    .tag { background: #312e81; color: #c7d2fe; padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; }
+    .faq { margin-top: 32px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .faq h2 { margin-top: 0; font-size: 1.15rem; }
+    footer { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 0.86rem; color: var(--muted); }
+    footer a { color: #5eead4; text-decoration: none; margin-right: 14px; }
+  </style>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "28a9e392ba214ce3b0c98f9e4c1db54a"}'></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Free Apple App Store Reviews Explorer &amp; Pain-Point Analyzer</h1>
+      <p>Inspect live iOS app reviews across any App Store country, auto-tag bugs and billing churn, and export clean CSV or JSON — 100% in your browser.</p>
+    </header>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Need automated daily 1–2★ Slack / n8n alerts with zero duplicate billing?</strong>
+        <span>Run our Apify Actor with Net-New Delta Mode ($0.50 / 1,000 reviews, $0 start fee, free n8n template).</span>
+      </div>
+      <div>
+        <a class="btn" href="https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor" target="_blank" rel="noopener">Run Delta Actor on Apify</a>
+        <a class="btn sec" href="https://github.com/rcarloc/appstore-reviews-delta-monitor/blob/main/n8n/appstore-low-rating-slack-alert.json" target="_blank" rel="noopener">n8n Template</a>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="row">
+        <input id="app-input" type="text" value="https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281" placeholder="App Store URL, numeric ID (1232780281), or app name" />
+        <input id="country-input" type="text" value="us" maxlength="2" title="ISO-2 storefront country" />
+        <button id="fetch-btn" class="btn" type="button">Fetch Reviews</button>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" data-example="https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281">Notion</button>
+        <button class="chip" type="button" data-example="https://apps.apple.com/us/app/chatgpt/id6448311069">ChatGPT</button>
+        <button class="chip" type="button" data-example="https://apps.apple.com/us/app/slack/id618783545">Slack</button>
+        <button class="chip" type="button" data-example="https://apps.apple.com/us/app/duolingo-language-lessons/id570060128">Duolingo</button>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <input id="filter-q" type="text" placeholder="Filter loaded reviews by keyword, author, or version..." />
+        <button class="btn sec" id="dl-csv" type="button">Export CSV</button>
+        <button class="btn sec" id="dl-json" type="button">Export JSON</button>
+      </div>
+      <div class="chips">
+        <button class="chip active" type="button" data-star="all">All Stars</button>
+        <button class="chip" type="button" data-star="low">1–2★ Bugs &amp; Churn</button>
+        <button class="chip" type="button" data-star="mid">3★ Neutral</button>
+        <button class="chip" type="button" data-star="high">4–5★ Positive</button>
+      </div>
+      <div id="tag-chips" class="chips"></div>
+    </section>
+
+    <div id="app-banner" class="banner">
+      <div>
+        <h2 id="app-title"></h2>
+        <div id="app-meta" class="meta"></div>
+      </div>
+      <div id="result-count" class="meta"></div>
+    </div>
+
+    <div id="status" class="status">Ready.</div>
+    <main id="reviews-list" class="grid"></main>
+
+    <section class="faq">
+      <h2>FAQ</h2>
+      <p><strong>How does this work without a backend or login?</strong> Your browser calls Apple's public iTunes lookup, search, and RSS customerreviews endpoints directly.</p>
+      <p><strong>How do I monitor competitor or client apps every morning automatically?</strong> Use <a href="https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor" target="_blank" rel="noopener" style="color:#5eead4;">accommodating_fuel/appstore-reviews-delta-monitor</a> with <code>deltaMode: true</code> so scheduled runs output and charge only net-new reviews.</p>
+      <p><strong>What pain tags are detected?</strong> <code>crash_bug</code>, <code>pricing_billing</code>, <code>login_auth</code>, <code>slow_performance</code>, <code>sync_data_loss</code>, and <code>support_ux</code>.</p>
+    </section>
+
+    <footer>
+      <strong>More Zero-Login Tools:</strong>
+      <a href="https://rcarloc.github.io/ats-jobs-delta-scraper/">ATS Career Jobs Explorer</a>
+      <a href="https://rcarloc.github.io/gpsr-label-generator/">EU GPSR Label Generator</a>
+      <a href="https://rcarloc.github.io/histdiff-ledger-v02/">HistDiff Wayback Diff</a>
+      <a href="https://github.com/rcarloc/appstore-reviews-delta-monitor">GitHub Source</a>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

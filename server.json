@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rcarloc/appstore-reviews-delta-monitor",
+  "title": "iOS App Store & iTunes Reviews Scraper (Apify MCP)",
+  "description": "Fetch Apple App Store iOS reviews by country & rating with crash/billing tags via Apify MCP.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/rcarloc/appstore-reviews-delta-monitor",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=accommodating_fuel/appstore-reviews-delta-monitor"
+    }
+  ]
+}

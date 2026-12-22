@@ -1,10 +1,22 @@
-# App Store Reviews Scraper & Delta Monitor (iOS Alerts)
+# Apple App Store iOS Reviews Scraper & Delta Monitor (Python CLI + Apify Actor)
 
-Scrape Apple App Store reviews from the official public iTunes JSON endpoints and run them on a schedule without paying twice for the same review. **Delta Mode** remembers every review it has already delivered, so recurring runs output — and bill — only net-new reviews.
+Scrape **Apple App Store iOS reviews** via official public **`itunes.apple.com` `customerreviews` RSS JSON** feeds with a zero-login **Python CLI**, live **CSV/JSON export** explorer, deterministic **crash/billing pain tags**, **1–2 star Slack alerts** (n8n), **MCP server** support, and **net-new delta** scheduling. **Delta Mode** remembers every review already delivered, so recurring runs output — and bill — only net-new reviews.
 
 - **Live Browser Demo (No Login):** [rcarloc.github.io/appstore-reviews-delta-monitor](https://rcarloc.github.io/appstore-reviews-delta-monitor/)
-- **Apify Actor:** [apify.com/accommodating_fuel/appstore-reviews-delta-monitor](https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor)
+- **Apify Actor (`$0.50/1K`):** [apify.com/accommodating_fuel/appstore-reviews-delta-monitor](https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor)
+- **API Reference Guide:** [Apple iTunes RSS Reviews API Guide](https://rcarloc.github.io/guides/apple-itunes-rss-reviews-api-guide.html)
 - **Companion repo:** [github.com/rcarloc/appstore-reviews-delta-monitor](https://github.com/rcarloc/appstore-reviews-delta-monitor)
+
+---
+
+## Local Python CLI (No Login)
+
+Run directly against Apple's public iTunes JSON feeds (`httpx` only, zero API keys or proxies):
+
+```bash
+python cli.py --app 1232780281 --countries us,gb --pages 2 --min-rating 1 --max-rating 2 --format csv --out low_reviews.csv
+python cli.py --app "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281" --max-reviews 25 --format json
+```
 
 ---
 
@@ -198,7 +210,19 @@ reviews = client.dataset(run["defaultDatasetId"]).list_items().items
 
 ### Apify MCP Server (AI Agents)
 
-Point any MCP client (Claude, Cursor, Windsurf) at `npx @apify/actors-mcp-server --actors accommodating_fuel/appstore-reviews-delta-monitor` with `APIFY_TOKEN` to query live App Store bug and billing complaints.
+Point any MCP client (Claude, Cursor, Windsurf) at `@apify/actors-mcp-server` with `APIFY_TOKEN` to query live App Store bug and billing complaints:
+
+```json
+{
+  "mcpServers": {
+    "appstore-reviews": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "accommodating_fuel/appstore-reviews-delta-monitor"],
+      "env": { "APIFY_TOKEN": "<APIFY_TOKEN>" }
+    }
+  }
+}
+```
 
 ---
 
